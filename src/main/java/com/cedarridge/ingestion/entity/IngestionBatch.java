@@ -21,7 +21,18 @@ public class IngestionBatch {
     @Column(name = "error_summary") private String errorSummary;
 
     protected IngestionBatch() {}
+    @PrePersist
+    void onCreate() {
+        if (startedAt == null) startedAt = OffsetDateTime.now();
+    }
     public IngestionBatch(Tenant tenant, String sourceType, String checksum) {
+        if (tenant == null) throw new IllegalArgumentException("Tenant is required");
+        if (!java.util.Set.of("MEMBERS", "CLAIMS").contains(sourceType)) {
+            throw new IllegalArgumentException("Invalid ingestion source type");
+        }
+        if (checksum == null || !checksum.matches("[0-9a-f]{64}")) {
+            throw new IllegalArgumentException("Invalid file checksum");
+        }
         this.id = UUID.randomUUID();
         this.tenant = tenant;
         this.sourceType = sourceType;
@@ -35,6 +46,9 @@ public class IngestionBatch {
     public int getProcessedRecords() { return processedRecords; }
     public int getFailedRecords() { return failedRecords; }
     public void complete(int total, int processed, int failed, String errorSummary) {
+        if (total < 0 || processed < 0 || failed < 0 || processed + failed > total) {
+            throw new IllegalArgumentException("Invalid ingestion record counts");
+        }
         this.totalRecords = total;
         this.processedRecords = processed;
         this.failedRecords = failed;

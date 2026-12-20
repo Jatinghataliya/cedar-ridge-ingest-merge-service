@@ -19,7 +19,20 @@ public class Tenant {
 
     protected Tenant() {}
 
+    @PrePersist
+    void onCreate() {
+        if (createdAt == null) createdAt = OffsetDateTime.now();
+        updatedAt = createdAt;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
+
     public Tenant(UUID id, String name, String apiKeyHash) {
+        if (id == null) throw new IllegalArgumentException("Tenant id is required");
+        if (name == null || name.isBlank()) throw new IllegalArgumentException("Tenant name is required");
         this.id = id;
         this.name = name;
         this.apiKeyHash = apiKeyHash;

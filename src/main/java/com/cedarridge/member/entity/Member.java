@@ -3,6 +3,7 @@ package com.cedarridge.member.entity;
 import com.cedarridge.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import java.time.OffsetDateTime;
+import java.util.Set;
 import java.util.UUID;
 
 @Entity
@@ -34,7 +35,22 @@ public class Member {
 
     protected Member() {}
 
+    @PrePersist
+    void onCreate() {
+        if (createdAt == null) createdAt = OffsetDateTime.now();
+        updatedAt = createdAt;
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        updatedAt = OffsetDateTime.now();
+    }
+
     public Member(Tenant tenant, String mbrId) {
+        if (tenant == null) throw new IllegalArgumentException("Tenant is required");
+        if (mbrId == null || mbrId.isBlank() || !mbrId.equals(mbrId.trim())) {
+            throw new IllegalArgumentException("A valid member identifier is required");
+        }
         this.id = UUID.randomUUID();
         this.tenant = tenant;
         this.mbrId = mbrId;
@@ -67,6 +83,16 @@ public class Member {
                       String preferredLanguage, String phone, String careManager, String riskLevel,
                       OffsetDateTime lastContactAt, String lastContactOutcome, String enrollmentStatus,
                       Boolean phoneAllowed, Boolean smsAllowed, Boolean doNotContact) {
+        if (riskLevel != null && !Set.of("Very High", "High", "Moderate", "Low").contains(riskLevel)) {
+            throw new IllegalArgumentException("Invalid risk level");
+        }
+        if (enrollmentStatus != null
+            && !Set.of("active", "pending", "deceased").contains(enrollmentStatus)) {
+            throw new IllegalArgumentException("Invalid enrollment status");
+        }
+        if (birthYear != null && (birthYear < 1900 || birthYear > 2100)) {
+            throw new IllegalArgumentException("Invalid birth year");
+        }
         if (firstName != null && !firstName.isBlank()) this.firstName = firstName;
         if (lastName != null && !lastName.isBlank()) this.lastName = lastName;
         if (sex != null && !sex.isBlank()) this.sex = sex;

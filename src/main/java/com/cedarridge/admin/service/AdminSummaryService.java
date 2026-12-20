@@ -32,7 +32,7 @@ public class AdminSummaryService {
             "totalBatches", batches.countByTenant_Id(id),
             "successfulBatches", batches.countByTenant_IdAndStatus(id, "SUCCESS"),
             "failedBatches", batches.countByTenant_IdAndStatus(id, "FAILED"),
-            "totalRecordsProcessed", 0,
+            "totalRecordsProcessed", batches.sumProcessedRecordsByTenant(id),
             "totalMembers", members.countByTenant_Id(id),
             "totalClaims", claims.countByTenant_Id(id),
             "openGaps", gaps.countByTenant_IdAndStatus(id, "OPEN"),

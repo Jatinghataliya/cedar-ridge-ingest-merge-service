@@ -19,8 +19,25 @@ public class ContactOutcome {
     @Column(name = "created_at") private OffsetDateTime createdAt;
 
     protected ContactOutcome() {}
+    @PrePersist
+    void onCreate() {
+        if (createdAt == null) createdAt = OffsetDateTime.now();
+    }
     public ContactOutcome(Tenant tenant, Member member, String idempotencyKey, String channel,
                           String outcome, OffsetDateTime occurredAt) {
+        if (!tenant.getId().equals(member.getTenant().getId())) {
+            throw new IllegalArgumentException("Tenant and member must belong to the same tenant");
+        }
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("Idempotency key is required");
+        }
+        if (!java.util.Set.of("PHONE", "SMS").contains(channel)) {
+            throw new IllegalArgumentException("Invalid contact channel");
+        }
+        if (!java.util.Set.of("REACHED", "WRONG_NUMBER", "VOICEMAIL", "NO_ANSWER").contains(outcome)) {
+            throw new IllegalArgumentException("Invalid contact outcome");
+        }
+        if (occurredAt == null) throw new IllegalArgumentException("Occurrence time is required");
         this.id = UUID.randomUUID();
         this.tenant = tenant;
         this.member = member;
