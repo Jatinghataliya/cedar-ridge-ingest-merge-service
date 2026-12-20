@@ -1,0 +1,9 @@
+target/
+.mvn/
+*.log
+*.class
+.idea/
+.vscode/
+*.iml
+.env
+application-*.secret.yml

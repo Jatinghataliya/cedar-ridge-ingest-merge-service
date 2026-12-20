@@ -1,0 +1,35 @@
+package com.cedarridge.common.exception;
+
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartException;
+import java.time.Instant;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(ApiException.class)
+    ResponseEntity<Map<String, Object>> api(ApiException ex) {
+        return error(ex.getStatus(), ex.getMessage());
+    }
+
+    @ExceptionHandler({IllegalArgumentException.class, InvalidFormatException.class, MultipartException.class})
+    ResponseEntity<Map<String, Object>> badRequest(Exception ex) {
+        return error(HttpStatus.BAD_REQUEST, "Invalid request");
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException ex) {
+        return error(HttpStatus.BAD_REQUEST, "Validation failed");
+    }
+
+    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(Map.of(
+            "timestamp", Instant.now().toString(),
+            "status", status.value(),
+            "error", message
+        ));
+    }
+}
