@@ -8,6 +8,8 @@ import com.cedarridge.ingestion.entity.IngestionBatch;
 import com.cedarridge.ingestion.repository.IngestionBatchRepository;
 import com.cedarridge.member.entity.Member;
 import com.cedarridge.member.repository.MemberRepository;
+import com.cedarridge.identity.strategy.IdentityResolutionStrategy;
+import com.cedarridge.merge.service.MemberMergeService;
 import com.cedarridge.qualitygap.entity.QualityGap;
 import com.cedarridge.qualitygap.repository.QualityGapRepository;
 import com.cedarridge.tenant.entity.Tenant;
@@ -34,14 +36,20 @@ public class IngestionService {
     private final QualityGapRepository gaps;
     private final ClaimRepository claims;
     private final IngestionBatchRepository batches;
+    private final IdentityResolutionStrategy identityResolution;
+    private final MemberMergeService memberMerge;
 
     public IngestionService(ObjectMapper mapper, MemberRepository members, QualityGapRepository gaps,
-                            ClaimRepository claims, IngestionBatchRepository batches) {
+                            ClaimRepository claims, IngestionBatchRepository batches,
+                            IdentityResolutionStrategy identityResolution,
+                            MemberMergeService memberMerge) {
         this.mapper = mapper;
         this.members = members;
         this.gaps = gaps;
         this.claims = claims;
         this.batches = batches;
+        this.identityResolution = identityResolution;
+        this.memberMerge = memberMerge;
     }
 
     @Transactional
@@ -99,9 +107,12 @@ public class IngestionService {
             lastContact = OffsetDateTime.parse(row.path("last_contact_at").asText());
         }
         JsonNode prefs = row.path("contact_prefs");
-        Member member = members.findByTenant_IdAndMbrId(tenant.getId(), mbrId)
-            .orElseGet(() -> new Member(tenant, mbrId));
-        member.merge(
+        Member existing = identityResolution.resolve(tenant, mbrId).orElse(null);
+        if (existing == null && !identityResolution.isValidIdentifier(mbrId)) {
+            throw new IllegalArgumentException("Invalid member identifier");
+        }
+        Member member = memberMerge.merge(
+            tenant, existing, mbrId,
             text(row, "first_name"), text(row, "last_name"), text(row, "sex"),
             row.has("birth_year") && row.path("birth_year").isInt() ? row.path("birth_year").asInt() : null,
             text(row, "preferred_language"), text(row, "phone"), text(row, "care_manager"), risk,

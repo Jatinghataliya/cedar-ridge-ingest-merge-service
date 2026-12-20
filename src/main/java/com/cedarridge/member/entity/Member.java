@@ -32,6 +32,8 @@ public class Member {
     @Column(name = "do_not_contact") private boolean doNotContact;
     @Column(name = "created_at") private OffsetDateTime createdAt;
     @Column(name = "updated_at") private OffsetDateTime updatedAt;
+    @Column(name = "source_system") private String sourceSystem;
+    @Column(name = "source_updated_at") private OffsetDateTime sourceUpdatedAt;
 
     protected Member() {}
 
@@ -75,6 +77,8 @@ public class Member {
     public OffsetDateTime getLastContactAt() { return lastContactAt; }
     public String getLastContactOutcome() { return lastContactOutcome; }
     public String getEnrollmentStatus() { return enrollmentStatus; }
+    public String getSourceSystem() { return sourceSystem; }
+    public OffsetDateTime getSourceUpdatedAt() { return sourceUpdatedAt; }
     public boolean isPhoneAllowed() { return phoneAllowed; }
     public boolean isSmsAllowed() { return smsAllowed; }
     public boolean isDoNotContact() { return doNotContact; }
@@ -107,6 +111,12 @@ public class Member {
         if (phoneAllowed != null) this.phoneAllowed = phoneAllowed;
         if (smsAllowed != null) this.smsAllowed = smsAllowed;
         if (doNotContact != null) this.doNotContact = doNotContact;
+        this.updatedAt = OffsetDateTime.now();
+    }
+
+    public void recordSourceUpdate(String sourceSystem, OffsetDateTime sourceUpdatedAt) {
+        if (sourceSystem != null && !sourceSystem.isBlank()) this.sourceSystem = sourceSystem;
+        if (sourceUpdatedAt != null) this.sourceUpdatedAt = sourceUpdatedAt;
         this.updatedAt = OffsetDateTime.now();
     }
 
