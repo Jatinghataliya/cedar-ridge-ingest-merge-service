@@ -10,7 +10,7 @@ public class MemberDtos {
                                  Integer birthYear, String preferredLanguage, String riskLevel,
                                  String careManager, String enrollmentStatus, CommunicationPreferences preferences,
                                  OffsetDateTime lastContactAt, String lastContactOutcome, List<GapResponse> gaps) {}
-    public record MemberListItem(String mbrId, String firstName, String lastName, String riskLevel,
-                                 String careManager, String enrollmentStatus) {}
+    public record MemberListItem(String mbrId, String riskLevel, String careManager,
+                                 String enrollmentStatus) {}
     private MemberDtos() {}
 }

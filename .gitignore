@@ -5,5 +5,11 @@ target/
 .idea/
 .vscode/
 *.iml
-.env
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+.secrets/
 application-*.secret.yml
+Doc/

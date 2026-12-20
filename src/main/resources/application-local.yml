@@ -1,3 +1,8 @@
 spring:
   jpa:
     show-sql: false
+  flyway:
+    placeholders:
+      seedTenantApiKeyHash: ${SEED_TENANT_API_KEY_HASH:3700285e3c8496a57e45eb1ccd43f2424852788576961320fbb31f86f17edb61}
+cedarridge:
+  dev-tenant-api-key: ${DEV_TENANT_API_KEY:dev-local-key}

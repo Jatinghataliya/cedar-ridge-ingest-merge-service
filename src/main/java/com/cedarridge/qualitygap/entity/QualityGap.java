@@ -38,6 +38,7 @@ public class QualityGap {
         this.updatedAt = this.createdAt;
     }
     public UUID getId() { return id; }
+    public UUID getMemberId() { return member.getId(); }
     public String getMeasureCode() { return measureCode; }
     public String getStatus() { return status; }
     public void setStatus(String status) {

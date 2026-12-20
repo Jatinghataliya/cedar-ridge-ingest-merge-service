@@ -4,6 +4,7 @@ import com.cedarridge.contactoutcome.dto.ContactOutcomeRequest;
 import com.cedarridge.contactoutcome.service.ContactOutcomeService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,6 +16,7 @@ public class ContactOutcomeController {
     @PostMapping
     public ResponseEntity<?> post(@Valid @RequestBody ContactOutcomeRequest request) {
         String status = service.record(request);
-        return ResponseEntity.ok(java.util.Map.of("status", status));
+        return ResponseEntity.status("DUPLICATE".equals(status) ? HttpStatus.OK : HttpStatus.CREATED)
+            .body(java.util.Map.of("status", status));
     }
 }

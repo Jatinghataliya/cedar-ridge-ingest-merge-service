@@ -13,14 +13,14 @@ import static org.junit.jupiter.api.Assertions.*;
 class DataIntegrityTest {
     @Test
     void rejectsBlankMemberIdentifiers() {
-        Tenant tenant = new Tenant(UUID.randomUUID(), "Test Tenant", "test-key");
+        Tenant tenant = new Tenant(UUID.randomUUID(), "Test Tenant", "a".repeat(64));
         assertThrows(IllegalArgumentException.class, () -> new Member(tenant, " "));
     }
 
     @Test
     void rejectsCrossTenantMemberRelationships() {
-        Tenant first = new Tenant(UUID.randomUUID(), "First", "first-key");
-        Tenant second = new Tenant(UUID.randomUUID(), "Second", "second-key");
+        Tenant first = new Tenant(UUID.randomUUID(), "First", "a".repeat(64));
+        Tenant second = new Tenant(UUID.randomUUID(), "Second", "b".repeat(64));
         Member member = new Member(first, "SYN-M-1");
         assertThrows(IllegalArgumentException.class,
             () -> new QualityGap(second, member, "CBP", "OPEN"));
@@ -31,7 +31,7 @@ class DataIntegrityTest {
 
     @Test
     void rejectsInvalidMemberEnumsAndBirthYear() {
-        Member member = new Member(new Tenant(UUID.randomUUID(), "Test", "test-key"), "SYN-M-2");
+        Member member = new Member(new Tenant(UUID.randomUUID(), "Test", "c".repeat(64)), "SYN-M-2");
         assertThrows(IllegalArgumentException.class,
             () -> member.merge(null, null, null, 1800, null, null, null, null,
                 null, null, null, null, null, null));
@@ -42,7 +42,7 @@ class DataIntegrityTest {
 
     @Test
     void rejectsInvalidBatchCountsAndChecksum() {
-        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "test-key");
+        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "d".repeat(64));
         assertThrows(IllegalArgumentException.class,
             () -> new IngestionBatch(tenant, "MEMBERS", "not-a-checksum"));
         IngestionBatch batch = new IngestionBatch(tenant, "MEMBERS", "a".repeat(64));

@@ -15,7 +15,7 @@ class MemberMergeTest {
     @Test
     void resolvesOnlyByTenantAndMbrId() {
         MemberRepository members = mock(MemberRepository.class);
-        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "test-key");
+        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "a".repeat(64));
         Member member = new Member(tenant, "SYN-M-100");
         when(members.findByTenant_IdAndMbrId(tenant.getId(), "SYN-M-100"))
             .thenReturn(Optional.of(member));
@@ -31,7 +31,7 @@ class MemberMergeTest {
     @Test
     void mergePreservesExistingValuesWhenIncomingValuesAreBlank() {
         MemberRepository members = mock(MemberRepository.class);
-        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "test-key");
+        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "b".repeat(64));
         Member member = new Member(tenant, "SYN-M-200");
         member.merge("Existing", "Member", null, null, null, null, null, "Low",
             null, null, null, null, null, null);
@@ -51,7 +51,7 @@ class MemberMergeTest {
     void insertsNewMemberForUnknownMbrId() {
         MemberRepository members = mock(MemberRepository.class);
         when(members.save(any(Member.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "test-key");
+        Tenant tenant = new Tenant(UUID.randomUUID(), "Test", "c".repeat(64));
         GoldenRecordMergeStrategy merge = new GoldenRecordMergeStrategy(members);
 
         Member result = merge.merge(tenant, null, "SYN-M-300",

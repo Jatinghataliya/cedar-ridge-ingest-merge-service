@@ -105,8 +105,15 @@ public class Member {
         if (phone != null && !phone.isBlank()) this.phone = phone;
         if (careManager != null && !careManager.isBlank()) this.careManager = careManager;
         if (riskLevel != null && !riskLevel.isBlank()) this.riskLevel = riskLevel;
-        if (lastContactAt != null) this.lastContactAt = lastContactAt;
-        if (lastContactOutcome != null && !lastContactOutcome.isBlank()) this.lastContactOutcome = lastContactOutcome;
+        if (lastContactAt != null && (this.lastContactAt == null || lastContactAt.isAfter(this.lastContactAt))) {
+            this.lastContactAt = lastContactAt;
+            if (lastContactOutcome != null && !lastContactOutcome.isBlank()) {
+                this.lastContactOutcome = lastContactOutcome;
+            }
+        } else if (lastContactAt == null && this.lastContactAt == null
+            && lastContactOutcome != null && !lastContactOutcome.isBlank()) {
+            this.lastContactOutcome = lastContactOutcome;
+        }
         if (enrollmentStatus != null && !enrollmentStatus.isBlank()) this.enrollmentStatus = enrollmentStatus;
         if (phoneAllowed != null) this.phoneAllowed = phoneAllowed;
         if (smsAllowed != null) this.smsAllowed = smsAllowed;
@@ -120,9 +127,4 @@ public class Member {
         this.updatedAt = OffsetDateTime.now();
     }
 
-    public void updateLatestContact(OffsetDateTime occurredAt, String outcome) {
-        this.lastContactAt = occurredAt;
-        this.lastContactOutcome = outcome;
-        this.updatedAt = OffsetDateTime.now();
-    }
 }

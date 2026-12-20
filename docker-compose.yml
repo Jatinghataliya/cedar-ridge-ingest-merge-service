@@ -20,6 +20,7 @@ services:
       DB_USERNAME: cedarridge
       DB_PASSWORD: ${DB_PASSWORD:-cedarridge}
       DEV_TENANT_API_KEY: dev-local-key
+      SPRING_PROFILES_ACTIVE: local
     depends_on:
       postgres:
         condition: service_healthy

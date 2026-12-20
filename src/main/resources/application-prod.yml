@@ -1,3 +1,12 @@
 spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
   jpa:
     show-sql: false
+  flyway:
+    placeholders:
+      seedTenantApiKeyHash: ${SEED_TENANT_API_KEY_HASH:4582c153c02f86cdca41b8a1398acd61c4e7b3ac5f5307d4634d66e71de3f631}
+cedarridge:
+  dev-tenant-api-key: disabled-local-only

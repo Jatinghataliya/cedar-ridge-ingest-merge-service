@@ -29,8 +29,7 @@ public class GoldenRecordMergeStrategy implements MemberMergeService {
         member.merge(firstName, lastName, sex, birthYear, preferredLanguage, phone, careManager,
             riskLevel, lastContactAt, lastContactOutcome, enrollmentStatus,
             phoneAllowed, smsAllowed, doNotContact);
-        member.recordSourceUpdate("member-snapshot", lastContactAt == null
-            ? OffsetDateTime.now() : lastContactAt);
+        member.recordSourceUpdate("member-snapshot", OffsetDateTime.now());
         return members.save(member);
     }
 }
